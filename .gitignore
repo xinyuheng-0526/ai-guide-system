@@ -1,0 +1,14 @@
+node_modules/
+__pycache__/
+*.pyc
+.env
+data.db
+server.log
+*.mp3
+audio/
+videos/
+dist/
+.vite/
+*.log
+deploy.zip
+.claude/
