@@ -1,3 +1,4 @@
+import greenlet  # 确保在 SQLAlchemy 之前加载
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 from sqlalchemy import String, Text, Float, Integer, DateTime, func
