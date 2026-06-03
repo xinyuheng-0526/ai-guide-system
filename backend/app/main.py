@@ -88,14 +88,27 @@ app.include_router(video.router, prefix="/api/video", tags=["视频生成"])
 app.include_router(recognize.router, prefix="/api/recognize", tags=["拍照识景"])
 app.include_router(location.router, prefix="/api/location", tags=["GPS定位"])
 
-# 静态文件服务（音频 + 视频）
+# 静态文件服务（音频 + 视频 + 前端）
 app.mount("/audio", StaticFiles(directory=AUDIO_DIR), name="audio")
 app.mount("/videos", StaticFiles(directory=VIDEO_DIR), name="videos")
 
+# 前端静态文件
+FRONTEND_DIR = os.path.join(os.path.dirname(os.path.dirname(__file__)), "frontend", "dist")
+if os.path.exists(FRONTEND_DIR):
+    from fastapi.responses import FileResponse
 
-@app.get("/")
-async def root():
-    return {"message": "AI数字人智慧导览系统 API", "version": "1.0.0"}
+    app.mount("/assets", StaticFiles(directory=os.path.join(FRONTEND_DIR, "assets")), name="assets")
+
+    @app.get("/{full_path:path}")
+    async def serve_frontend(full_path: str):
+        file_path = os.path.join(FRONTEND_DIR, full_path)
+        if os.path.isfile(file_path):
+            return FileResponse(file_path)
+        return FileResponse(os.path.join(FRONTEND_DIR, "index.html"))
+else:
+    @app.get("/")
+    async def root():
+        return {"message": "AI数字人智慧导览系统 API", "version": "1.0.0"}
 
 
 @app.get("/api/health")
